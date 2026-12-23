@@ -15,7 +15,7 @@
                 "[python]": {
                     "analysis.autoImportCompletions": true,
                     "analysis.typeCheckingMode": "basic",
-                    "defaultInterpreterPath": "/usr/local/bin/python",
+                    "defaultInterpreterPath": "/usr/bin/python3",
                     "editor.codeActionsOnSave": {
                         "source.organizeImports": "always"
                     },
@@ -40,6 +40,5 @@
     "runArgs": [
         "--init"
     ],
-    "overrideCommand": false,
-    "postCreateCommand": "roscore"
+    "overrideCommand": false
 }

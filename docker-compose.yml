@@ -15,5 +15,5 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
-      - .:/root/catkin_ws/src:rw
+      - .:/root/catkin_ws/src/vehicle_dashboard:rw
     command: bash -c "source /opt/ros/noetic/setup.bash && source devel/setup.bash && roslaunch vehicle_dashboard vehicle_dashboard.launch"

@@ -1,0 +1,159 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uvx pre-commit@4 run --all-files --show-diff-on-failure
+      - run: uv run --locked mypy
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv run --locked pytest
+      - name: Coverage in the job summary
+        run: uv run --locked coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      # Runtime packages only: the fixed pytest release no longer supports Python 3.8.
+      - run: uv export --locked --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+      # The msgpack fixes need a newer Python than ROS Noetic's 3.8. It is only installed
+      # in the test environment, as a dependency of python-can.
+      - run: >
+          uvx pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+          --ignore-vuln PYSEC-2026-3625 --ignore-vuln GHSA-j586-36cw-2gc2
+      - run: uvx pip-audit --no-deps --disable-pip -r requirements-image.txt
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: vehicle_dashboard
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the launch file without any CAN interface
+        run: |
+          docker run -d --name dashboard --network host \
+            -e DISPLAY=:99 -e PYTHONUNBUFFERED=1 -e KCFG_GRAPHICS_WIDTH=1600 -e KCFG_GRAPHICS_HEIGHT=900 -v "$PWD/tests:/tests:ro" vehicle_dashboard bash -c '
+              apt-get update -qq && apt-get install -qq -y xvfb imagemagick >/dev/null
+              Xvfb :99 -screen 0 1920x1080x24 &
+              source devel/setup.bash
+              roslaunch vehicle_dashboard vehicle_dashboard.launch >/tmp/launch.log 2>&1
+            '
+          timeout 300 bash -c 'until docker exec dashboard test -f /tmp/launch.log; do sleep 2; done'
+      - name: Smoke test without CAN hardware
+        run: docker exec dashboard /bin/bash /tests/smoke_test.sh no-can
+      - name: Smoke test with a virtual CAN interface
+        run: |
+          # Some runner kernels already ship vcan, others need the extra modules.
+          sudo apt-get update -qq
+          sudo modprobe vcan || {
+            sudo apt-get install -qq -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe vcan
+          }
+          sudo ip link add dev can0 type vcan
+          sudo ip link set up can0
+          docker exec dashboard /bin/bash /tests/smoke_test.sh can
+      - name: Collect log and screenshot
+        if: always()
+        run: |
+          mkdir -p smoke
+          docker exec dashboard import -window root /tmp/screen.png || true
+          docker cp dashboard:/tmp/screen.png smoke/ || true
+          docker cp dashboard:/tmp/launch.log smoke/ || true
+          cat smoke/launch.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-test
+          path: smoke/
+      - name: Start it with Docker Compose, as the README says
+        run: |
+          docker rm -f dashboard
+          sudo apt-get install -qq -y xvfb >/dev/null
+          Xvfb :99 -ac -screen 0 1920x1080x24 &
+          sleep 3
+          DISPLAY=:99 docker compose up -d --no-build
+          sleep 45
+          docker compose exec -T ros_noetic bash -c '
+            source devel/setup.bash
+            for node in /can_node /warning_node /dashboard_node; do
+              timeout -s KILL 30 rosnode ping -c1 "$node" | grep -q "xmlrpc reply" || exit 1
+            done
+          ' || { docker compose logs; exit 1; }
+          docker compose down
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [lint, test, audit, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ghcr.io/miguel-pinto99/vehicle-dashboard
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

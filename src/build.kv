@@ -1,28 +1,10 @@
-#: include Gps.kv
-#:import Factory kivy.factory.Factory
-#:import get_color_from_hex kivy.utils.get_color_from_hex
-
-<MyPopup@Popup>:
-    auto_dismiss: False
-    Button:
-        text: 'Close me!'
-        #on_release: root.dismiss()
-
-
-#Grid layout: Organizes the objets into a grid with x rows and y cols
-#MDCard: Rectangle with the modules of information
-#Label: shows string
-#Icon: generates icon
-
-#Windows manager: Controls the different layouts.
-
-
+#: include gps.kv
 
 #-----------------------------------Initialization of the layouts--------------------------
 <WindowManager>:
     id:wm
 
-    MyLayout:
+    MainLayout:
         name: "main_screen"
         manager:wm
 
@@ -46,7 +28,6 @@
         GridLayout:
             col_default_width:1
             col_default_height:0.2
-            #col_force_default: True
             size_hint_y: 0.5
             padding: 30
             spacing: 20
@@ -60,12 +41,11 @@
                 orientation: 'horizontal'
                 MDGridLayout:
                     padding: 30
-                    spaceing: 30
+                    spacing: 30
                     rows:1
                     cols:2
 
                     MDLabel:
-                        id: dist4
                         text: "Battery %"
                         font_size: 65
                         font_name: app.font1
@@ -73,8 +53,8 @@
                         size_hint_y: 1
 
                     MDLabel:
-                        id: dist4
-                        text: "23"
+                        id: battery_value
+                        text: "--"
                         font_name: app.font1
                         font_size: 110
                         size_hint_x: .2
@@ -92,7 +72,7 @@
                     cols:2
 
                     MDLabel:
-                        text: "255"
+                        text: "--"
                         font_name: app.font1
                         font_size: 200
                         halign:"center"
@@ -132,13 +112,13 @@
                     size_hint_x: .6
                     size_hint_y: 1
 
-#-------Virtual representation video------
+#-------side view video------
 
         Video:
-            source:"video/close.webm"
+            source: app.video_source("close.webm")
             state:"play"
             options: {'eos': 'loop'}
-            allow_strech: True
+            allow_stretch: True
 
 
 #-----------------------------------------Reverse layout----------------------------------------
@@ -153,7 +133,6 @@
         GridLayout:
             col_default_width:1
             col_default_height:0.2
-            #col_force_default: True
             size_hint_y: 0.5
             padding: 30
             spacing: 20
@@ -166,12 +145,11 @@
                 orientation: 'horizontal'
                 MDGridLayout:
                     padding: 30
-                    spaceing: 30
+                    spacing: 30
                     rows:1
                     cols:2
 
                     MDLabel:
-                        id: dist3
                         text: "Battery %"
                         font_size: 65
                         font_name: app.font1
@@ -179,8 +157,8 @@
                         size_hint_y: 1
 
                     MDLabel:
-                        id: dist3
-                        text: "23"
+                        id: battery_value
+                        text: "--"
                         font_name: app.font1
                         font_size: 80
                         size_hint_x: .2
@@ -197,7 +175,7 @@
                     cols:2
 
                     MDLabel:
-                        text: "255"
+                        text: "--"
                         font_name: app.font1
                         font_size: 200
                         halign:"center"
@@ -213,7 +191,6 @@
                         size_hint_y: 1
 
 
-
 #-------sensor module------
 
             MDCard:
@@ -226,7 +203,6 @@
                     cols:2
 
                     MDLabel:
-                        id: dist1
                         text: "Rear distance"
                         font_size: 60
                         font_name: app.font1
@@ -234,7 +210,7 @@
                         size_hint_y: 1
 
                     MDLabel:
-                        text: "0.2 m"
+                        text: "-- m"
                         font_name: app.font1
                         font_size: 80
                         size_hint_x: .3
@@ -243,16 +219,15 @@
 #-------reverse video------
 
         Video:
-            source:"video/reverse.webm"
+            source: app.video_source("reverse.webm")
             state:"play"
             options: {'eos': 'loop'}
-            allow_strech: True
-
+            allow_stretch: True
 
 
 #----------------------------------Main Layout ------------------------------
 
-<MyLayout>:
+<MainLayout>:
     name:"main_screen"
     GridLayout:
         size: root.width, root.height
@@ -269,7 +244,6 @@
             MDGridLayout:
                 rows:2
                 padding: 50
-                #spacing: 10
 
                 MDLabel:
                     id: contador_km_label
@@ -292,7 +266,6 @@
                     size_hint_y: 1
 
 
-
                 MDLabel:
                     id: contador_parcial
                     text: "0"
@@ -313,13 +286,12 @@
                 MDIconButton:
                     id:contador_km2
                     on_press:
-                        root.restart()
+                        root.restart_trip()
                     icon: "sync-circle"
                     icon_color: app.theme_cls.primary_color
-                    #pos_hint: {"center_x": .5, "center_y": .5}
                     icon_size: "80dp"
-                    size_hint_x: .6
-                    size_hint_y: 1
+                    # The button sizes itself; a size hint makes the layout loop.
+                    size_hint: None, None
 
 
 #-------car instruments module------
@@ -378,7 +350,6 @@
                     id:icon_bateria
 
 
-
 #-------Range and autonomy module------
 
         MDCard:
@@ -426,7 +397,7 @@
 
 
             MDLabel:
-                text: "255"
+                text: "--"
                 font_name: app.font1
                 font_size: 248
                 halign:"center"
@@ -551,8 +522,8 @@
                 size_hint_y: 1
 
 
-#----------------------------------Settings menu ------------------------------
-<MyWidget>
+#----------------------------------Root screen ------------------------------
+<RootScreen>
     MDNavigationLayout:
         ScreenManager:
             Screen:
@@ -588,10 +559,7 @@
             ContentNavigationDrawer:
 
 
-
-
-
-#----------------------------------Bottom bar ------------------------------
+#----------------------------------Settings drawer ------------------------------
 <ContentNavigationDrawer>:
     id:nav_drawer
     padding: "16dp"
@@ -599,11 +567,9 @@
     orientation: 'vertical'
 
     OneLineIconListItem:
-        #text: "Definições"
         text: "[size=19]Settings"
         IconLeftWidget:
             icon: 'cog-outline'
-            #user_font_size: 34
 
     GridLayout:
         cols:3
@@ -624,7 +590,7 @@
         MDSwitch:
             id:switch1
             active:True
-            on_active: root.switch_click1(self, self.active)
+            on_active: app.warnings_enabled = self.active
             width: '32px'
             size_hint_y: None
             height: 30
@@ -643,23 +609,7 @@
         MDSwitch:
             id:switch2
             active:True
-            on_state:
-            on_active:
-
-                if switch2.active==False:\
-                app.theme_cls.theme_style = 'Light'
-                if switch2.active==False:\
-                app.theme_cls.primary_palette = "BlueGray"
-                #if switch2.active==False:\
-                #app.root.ids.nav1.md_bg_color:(1, .5, 1, .5)
-
-
-                if switch2.active==True:\
-                app.theme_cls.theme_style = 'Dark'
-                if switch2.active==True:\
-                app.theme_cls.primary_palette = "BlueGray"
-                #if switch2.active==True:\
-                #app.root.ids.nav1.md_bg_color:(0, 0.3, 0.9, 0.9)
+            on_active: app.theme_cls.theme_style = 'Dark' if self.active else 'Light'
 
             width: '32px'
             size_hint_y: None

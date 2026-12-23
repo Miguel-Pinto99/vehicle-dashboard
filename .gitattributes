@@ -1,0 +1,4 @@
+# These run inside Linux containers, where CRLF breaks the shebang.
+*.py text eol=lf
+*.sh text eol=lf
+*.launch text eol=lf

@@ -1,9 +1,40 @@
 [project]
-name = "vehicle-dashboad-thesis2022"
+name = "vehicle-dashboard"
 version = "0.1.0"
-description = "Add your description here"
+description = "Dashboard for the ATLASCAR2 autonomous research vehicle"
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "can>=0.0.0",
+# ROS Noetic runs Python 3.8.
+requires-python = ">=3.8"
+dependencies = ["python-can"]
+
+[dependency-groups]
+dev = ["mypy", "pytest", "pytest-cov", "ruff==0.17.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# Coverage is measured on what runs without ROS; the UI is covered by the CI smoke test.
+addopts = [
+    "--cov=can_frames",
+    "--cov=warning_rules",
+    "--cov=display_format",
+    "--cov=can_publisher",
+    "--cov-report=term-missing",
 ]
+
+[tool.coverage.report]
+fail_under = 90
+
+[tool.mypy]
+files = ["src/can_frames.py", "src/warning_rules.py", "src/display_format.py"]
+strict = true
+
+[tool.ruff]
+target-version = "py38"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["can_frames", "display_format", "warning_rules", "can_publisher"]
+known-third-party = ["can", "vehicle_dashboard"]
