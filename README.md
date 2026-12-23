@@ -100,6 +100,18 @@ flowchart TB
     screens ~~~ map
 ```
 
+## CAN messages
+
+The vehicle sends hexadecimal frames and `can_node` decodes them ([rules](src/vehicle_dashboard/can_frames.py)). Example values:
+
+| CAN frame | Decoded message |
+| --- | --- |
+| `412  00 32 01 E2 40 00 00 00` | `velocidade: 50`, `contador_km: 123456` |
+| `418  50 00 00 00 00 00 00 00` | `mudanca: Park` |
+| `374  00 AA 00 00 00 00 00 00` | `autonomia_perc: 80` |
+
+For example, `32` in hexadecimal is 50 km/h.
+
 ## Development
 
 Needs [uv](https://docs.astral.sh/uv/getting-started/installation/), not ROS:

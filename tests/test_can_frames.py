@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import pytest
 
 from vehicle_dashboard.can_frames import decode_frame
@@ -54,3 +57,15 @@ def test_unknown_identifier():
 def test_short_frame():
     with pytest.raises(IndexError):
         decode_frame(0x346, b"\0\0")
+
+
+def test_readme_example_matches_the_decoder():
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(\w{3})  ([\dA-F ]+)` \| (.+) \|$", readme, re.MULTILINE)
+    assert rows
+    for identifier, data, shown in rows:
+        decoded = decode_frame(int(identifier, 16), bytes.fromhex(data))
+        assert shown == ", ".join(
+            f"`{name}: {int(value) if isinstance(value, float) else value}`"
+            for name, value in decoded.items()
+        )
