@@ -7,6 +7,7 @@ LOG=/tmp/launch.log
 fail() {
     echo "SMOKE TEST FAILED: $1"
     cat "$LOG"
+    tail -n 40 /root/.ros/log/latest/*.log || true
     exit 1
 }
 

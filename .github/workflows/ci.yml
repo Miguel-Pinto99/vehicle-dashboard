@@ -43,7 +43,7 @@ jobs:
       - name: Start the launch file without any CAN interface
         run: |
           docker run -d --name dashboard --network host \
-            -e DISPLAY=:99 -v "$PWD/tests:/tests:ro" vehicle_dashboard bash -c '
+            -e DISPLAY=:99 -e PYTHONUNBUFFERED=1 -v "$PWD/tests:/tests:ro" vehicle_dashboard bash -c '
               apt-get update -qq && apt-get install -qq -y xvfb imagemagick >/dev/null
               Xvfb :99 -screen 0 1920x1080x24 &
               source devel/setup.bash
