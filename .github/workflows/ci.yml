@@ -17,6 +17,7 @@ jobs:
         with:
           enable-cache: true
       - run: uvx pre-commit@4 run --all-files --show-diff-on-failure
+      - run: uv run --locked mypy
 
   test:
     runs-on: ubuntu-latest
