@@ -14,6 +14,7 @@ from kivy.clock import Clock
 from kivy.core.audio import SoundLoader
 from kivy.core.video import Video as VideoProvider
 from kivy.lang import Builder
+from kivy.logger import Logger
 from kivy.properties import BooleanProperty, ObjectProperty, StringProperty
 from kivy.resources import resource_add_path
 from kivy.uix.boxlayout import BoxLayout
@@ -283,6 +284,9 @@ def main() -> int:
     ros_online = rosgraph.is_master_online()
     if ros_online:
         rospy.init_node("dashboard_node", anonymous=True)
+        # rospy's logging setup disables existing loggers. Kivy's also carries
+        # stderr, so errors and tracebacks would be lost.
+        Logger.disabled = False
     else:
         # rospy logging needs a node, so plain stderr is used here.
         print("ROS master not found: no live data", file=sys.stderr)
