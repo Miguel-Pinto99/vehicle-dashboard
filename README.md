@@ -2,7 +2,7 @@
 
 Car dashboard built with ROS and Kivy for ATLASCAR2, an autonomous research vehicle of the University of Aveiro.
 
-[![ci](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml) [![CodeQL](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml) ![Python 3.8](https://img.shields.io/badge/python-3.8-blue?style=flat) ![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat) ![Kivy 2.1](https://img.shields.io/badge/Kivy-2.1-191A1B?style=flat) [![uv](https://img.shields.io/badge/packages-uv-DE5FE9?style=flat)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/badge/lint-Ruff-261230?style=flat)](https://docs.astral.sh/ruff/)
+[![ci](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/ci.yml) [![CodeQL](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/codeql.yml) ![Python 3.8](https://img.shields.io/badge/python-3.8-blue?style=flat) ![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat) ![Kivy 2.1](https://img.shields.io/badge/Kivy-2.1-191A1B?style=flat) [![uv](https://img.shields.io/badge/packages-uv-DE5FE9?style=flat)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/badge/lint-Ruff-261230?style=flat)](https://docs.astral.sh/ruff/)
 
 ## Context
 
@@ -35,7 +35,7 @@ To start the application:
 
 1. Clone the repository:
     ```sh
-    git clone https://github.com/Miguel-Pinto99/vehicle-dashboard.git
+    git clone https://github.com/dr-pintas/vehicle-dashboard.git
     ```
 1. Navigate to the main directory:
     ```sh
@@ -115,4 +115,4 @@ uvx pre-commit@4 run --all-files     # all the hooks
 
 - Every pull request: lint, types, unit tests, dependency audit, CodeQL and an image build.
 - The image is started headless, without CAN and then with a virtual CAN bus, and also with Docker Compose.
-- After those tests pass on `main`, the image is pushed to `ghcr.io/miguel-pinto99/vehicle-dashboard`; a `v*` tag also creates a release.
+- After those tests pass on `main`, the image is pushed to `ghcr.io/dr-pintas/vehicle-dashboard`; a `v*` tag also creates a release.

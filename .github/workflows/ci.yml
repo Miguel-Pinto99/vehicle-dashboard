@@ -134,7 +134,7 @@ jobs:
       - uses: docker/metadata-action@v6
         id: meta
         with:
-          images: ghcr.io/miguel-pinto99/vehicle-dashboard
+          images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=tag
             type=raw,value=latest,enable={{is_default_branch}}
