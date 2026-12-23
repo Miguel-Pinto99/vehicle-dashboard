@@ -7,7 +7,10 @@ LOG=/tmp/launch.log
 fail() {
     echo "SMOKE TEST FAILED: $1"
     cat "$LOG"
-    tail -n 40 /root/.ros/log/latest/*.log || true
+    tail -n 15 /root/.ros/log/latest/dashboard_node*.log || true
+    echo "--- dashboard run on its own ---"
+    timeout 30 python3 -X faulthandler \
+        /root/catkin_ws/src/vehicle_dashboard/src/display_node.py 2>&1 | tail -n 60
     exit 1
 }
 

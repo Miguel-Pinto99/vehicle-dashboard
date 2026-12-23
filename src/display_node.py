@@ -6,6 +6,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 from pathlib import Path
 
 import rosgraph
@@ -311,4 +312,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:
+        # Kivy redirects sys.stderr to a logger that may be silenced by now.
+        traceback.print_exc(file=sys.__stderr__)
+        sys.exit(1)
