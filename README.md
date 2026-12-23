@@ -102,56 +102,15 @@ flowchart TB
 
 ## CAN messages
 
-The vehicle sends short hexadecimal frames. This is how they look in `candump can0` (example values, not a recording of the vehicle):
+The vehicle sends hexadecimal frames and `can_node` decodes them ([rules](src/vehicle_dashboard/can_frames.py)). Example values:
 
-```text
-can0  412   [8]  00 32 01 E2 40 00 00 00
-can0  418   [8]  50 00 00 00 00 00 00 00
-can0  374   [8]  00 AA 00 00 00 00 00 00
-can0  346   [8]  00 00 00 00 00 00 00 50
-can0  3A4   [8]  07 08 00 00 00 00 00 00
-can0  424   [8]  00 02 01 00 00 00 00 00
-```
+| CAN frame | Decoded message |
+| --- | --- |
+| `412  00 32 01 E2 40 00 00 00` | `velocidade: 50`, `contador_km: 123456` |
+| `418  50 00 00 00 00 00 00 00` | `mudanca: Park` |
+| `374  00 AA 00 00 00 00 00 00` | `autonomia_perc: 80` |
 
-`can_node` recognises each frame by its identifier and decodes the bytes, counted from 0:
-
-| Identifier | Bytes used | Calculation | Meaning |
-| --- | --- | --- | --- |
-| `412` | 1: `32` | 0x32 = 50 | Speed: 50 km/h |
-| `412` | 2 to 4: `01 E2 40` | 0x01E240 = 123456 | Odometer: 123456 km |
-| `418` | 0: `50` | Code of the gear | Gear: Park |
-| `374` | 1: `AA` | (0xAA - 10) / 2 = 80 | Battery: 80 % |
-| `346` | 7: `50` | 0x50 = 80 | Range: 80 km |
-| `3A4` | 0 and 1: `07 08` | Last 4 bits of each byte | Air conditioning: temperature 7, fan 8 |
-| `424` | 1: `02` | Bit 1 is on | Left turn signal on |
-| `424` | 2: `01` | Bit 0 is on | A door other than the driver's is open |
-
-The node joins them in one ROS message, which the dashboard shows. `rostopic echo /can_messages` prints:
-
-```yaml
-autonomia_perc: 80
-autonomia_km: 80
-contador_km: 123456
-velocidade: 50
-temperatura_ac: 7
-intensidade_ac: 8
-mudanca: "Park"
-porta_condutor: False
-porta_outras: True
-parabrisas_frente: False
-parabrisas_atras: False
-btn_tmax: False
-btn_imax: False
-alerta_cintop: False
-alerta_cintoc: False
-pisca_dir: False
-pisca_esq: True
-medios: False
-maximos: False
-carregador: False
-```
-
-The rules are in [can_frames.py](src/vehicle_dashboard/can_frames.py).
+For example, `32` in hexadecimal is 50 km/h.
 
 ## Development
 

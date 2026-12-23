@@ -61,17 +61,11 @@ def test_short_frame():
 
 def test_readme_example_matches_the_decoder():
     readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
-    frames = re.findall(r"^can0  (\w+)   \[8\]  ([\dA-F ]+)$", readme, re.MULTILINE)
-    decoded = {}
-    for identifier, data in frames:
-        decoded.update(decode_frame(int(identifier, 16), bytes.fromhex(data)))
-
-    message = re.search(r"```yaml\n(autonomia_perc.*?)```", readme, re.DOTALL)
-    assert message
-    shown = dict(line.split(": ") for line in message[1].splitlines())
-    # No charger frame is in the example, so the field keeps its default.
-    assert shown.pop("carregador") == "False"
-    assert {name: value.strip('"') for name, value in shown.items()} == {
-        name: str(int(value) if isinstance(value, float) else value)
-        for name, value in decoded.items()
-    }
+    rows = re.findall(r"^\| `(\w{3})  ([\dA-F ]+)` \| (.+) \|$", readme, re.MULTILINE)
+    assert rows
+    for identifier, data, shown in rows:
+        decoded = decode_frame(int(identifier, 16), bytes.fromhex(data))
+        assert shown == ", ".join(
+            f"`{name}: {int(value) if isinstance(value, float) else value}`"
+            for name, value in decoded.items()
+        )
