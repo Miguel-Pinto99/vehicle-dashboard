@@ -57,3 +57,16 @@ def test_state_accumulates_across_frames(node):
     assert msg.autonomia_perc == 100 and isinstance(msg.autonomia_perc, int)
     assert msg.velocidade == 30
     node.rospy.logwarn_throttle.assert_called_once()
+
+
+def test_node_waits_for_the_interface_and_reconnects_after_a_failure(node, monkeypatch):
+    bus = MagicMock()
+    bus.recv.side_effect = OSError("Network is down")
+    monkeypatch.setattr(node, "open_bus", MagicMock(side_effect=[None, bus]))
+    node.rospy.is_shutdown.side_effect = [False, False, False, False, True, True]
+
+    node.main()
+
+    assert node.open_bus.call_count == 2
+    bus.shutdown.assert_called_once()
+    node.rospy.logerr.assert_called_once()

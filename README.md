@@ -1,4 +1,5 @@
 # Thesis project from Miguel Pinto 2022
+[![ci](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml)
 
 ## Context
 
@@ -33,9 +34,7 @@ To start the application:
     docker-compose up
     ```
 
-1. To play with the variables in real-time, tick the box next to `/can_messages` in the rqt window (it will open automatically), and double click on the expression column of the variable you want to change.
-
-    Without a CAN interface the CAN node stays idle, so these values are simulated. To read the vehicle's `can0`, the container needs `network_mode: host`.
+1. To play with the variables in real-time, tick the box next to `/can_messages` in the rqt window (it will open automatically), and double click on the expression column of the variable you want to change. These values are simulated; reading the vehicle's `can0` needs `network_mode: host`.
 
     ![Screenshot 2025-02-22 193328](https://github.com/user-attachments/assets/d3593eb6-3c25-422d-ab9b-ea9ff88ddc4a)
 
