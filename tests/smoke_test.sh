@@ -10,7 +10,7 @@ fail() {
     tail -n 15 /root/.ros/log/latest/dashboard_node*.log || true
     echo "--- dashboard run on its own ---"
     timeout -s KILL 30 python3 -X faulthandler \
-        /root/catkin_ws/src/vehicle_dashboard/src/display_node.py 2>&1 | tail -n 60
+        /root/catkin_ws/src/vehicle_dashboard/scripts/dashboard_node.py 2>&1 | tail -n 60
     exit 1
 }
 

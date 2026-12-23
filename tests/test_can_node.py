@@ -14,12 +14,11 @@ def node(monkeypatch):
     messages = ModuleType("vehicle_dashboard.msg")
     messages.Can_msg = SimpleNamespace
     monkeypatch.setitem(sys.modules, "rospy", rospy)
-    monkeypatch.setitem(sys.modules, "vehicle_dashboard", MagicMock())
     monkeypatch.setitem(sys.modules, "vehicle_dashboard.msg", messages)
-    monkeypatch.delitem(sys.modules, "can_publisher", raising=False)
-    import can_publisher
+    monkeypatch.delitem(sys.modules, "can_node", raising=False)
+    import can_node
 
-    return can_publisher
+    return can_node
 
 
 @pytest.mark.parametrize(
@@ -70,3 +69,17 @@ def test_node_waits_for_the_interface_and_reconnects_after_a_failure(node, monke
     assert node.open_bus.call_count == 2
     bus.shutdown.assert_called_once()
     node.rospy.logerr.assert_called_once()
+
+
+def test_battery_and_range_are_unknown_until_their_frames_arrive(node, monkeypatch):
+    bus = MagicMock()
+    bus.recv.side_effect = OSError("Network is down")
+    monkeypatch.setattr(node, "open_bus", MagicMock(return_value=bus))
+    publish = MagicMock()
+    monkeypatch.setattr(node, "publish_frames", publish)
+    node.rospy.is_shutdown.side_effect = [False, True, True]
+
+    node.main()
+
+    msg = publish.call_args[0][2]
+    assert (msg.autonomia_perc, msg.autonomia_km) == (-1000, -1000)

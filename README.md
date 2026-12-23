@@ -2,7 +2,7 @@
 
 Car dashboard built with ROS and Kivy for ATLASCAR2, an autonomous research vehicle of the University of Aveiro.
 
-[![ci](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml) [![CodeQL](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml) ![Python 3.8](https://img.shields.io/badge/python-3.8-blue?style=flat) ![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat) ![Kivy 2.1](https://img.shields.io/badge/Kivy-2.1-191A1B?style=flat) [![uv](https://img.shields.io/badge/packages-uv-DE5FE9?style=flat)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/badge/lint-Ruff-261230?style=flat)](https://docs.astral.sh/ruff/)
+[![ci](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/ci.yml) [![CodeQL](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/dr-pintas/vehicle-dashboard/actions/workflows/codeql.yml) ![Python 3.8](https://img.shields.io/badge/python-3.8-blue?style=flat) ![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat) ![Kivy 2.1](https://img.shields.io/badge/Kivy-2.1-191A1B?style=flat) [![uv](https://img.shields.io/badge/packages-uv-DE5FE9?style=flat)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/badge/lint-Ruff-261230?style=flat)](https://docs.astral.sh/ruff/)
 
 ## Context
 
@@ -35,7 +35,7 @@ To start the application:
 
 1. Clone the repository:
     ```sh
-    git clone https://github.com/Miguel-Pinto99/vehicle-dashboard.git
+    git clone https://github.com/dr-pintas/vehicle-dashboard.git
     ```
 1. Navigate to the main directory:
     ```sh
@@ -63,14 +63,41 @@ The information relative to the car was present at the CAN-Bus of the vehicle. T
 
 ![Screenshot 2024-10-19 172207](https://github.com/user-attachments/assets/da0671ca-cc1f-41d9-a417-de4d67e222a9)
 
+## Architecture
+
 ```mermaid
-flowchart LR
-    bus["ATLASCAR2<br/>CAN bus"] -->|CAN frames| can["can_node<br/>decodes frames"]
-    rqt["rqt publisher<br/>simulated values"] -->|/can_messages| warn["warning_node<br/>warning rules"]
-    can -->|/can_messages| warn
-    can -->|/can_messages| dash["dashboard_node<br/>Kivy dashboard"]
-    rqt -->|/can_messages| dash
-    warn -->|/warning_messages| dash
+flowchart TB
+    subgraph car["ATLASCAR2 hardware"]
+        direction LR
+        bus["Vehicle<br/>CAN bus"] --> obd["OBD-II<br/>port"] --> reader["CAN reader<br/>can0"]
+    end
+
+    subgraph docker["Docker container"]
+        rqt["rqt publisher<br/>simulated values"]
+        can["can_node<br/>decodes frames"]
+        state_topic(["/can_messages<br/>Can_msg"])
+        warn["warning_node<br/>warning rules"]
+        warn_topic(["/warning_messages<br/>Warning_msg"])
+
+        subgraph dash["dashboard_node (Kivy)"]
+            state["State<br/>ROS callbacks"]
+            screens["Screens<br/>main, reverse, proximity"]
+            sound["Sound<br/>warning alerts"]
+            video["Video<br/>recorded clips"]
+            map["Map tab<br/>fixed position"]
+        end
+    end
+
+    reader -->|CAN frames| can
+    rqt -.->|no vehicle| state_topic
+    can --> state_topic
+    state_topic --> warn --> warn_topic
+    state_topic --> state
+    warn_topic --> state
+    state --> screens
+    state --> sound
+    screens --> video
+    screens ~~~ map
 ```
 
 ## Development
@@ -88,4 +115,4 @@ uvx pre-commit@4 run --all-files     # all the hooks
 
 - Every pull request: lint, types, unit tests, dependency audit, CodeQL and an image build.
 - The image is started headless, without CAN and then with a virtual CAN bus, and also with Docker Compose.
-- After those tests pass on `main`, the image is pushed to `ghcr.io/miguel-pinto99/vehicle-dashboard`; a `v*` tag also creates a release.
+- After those tests pass on `main`, the image is pushed to `ghcr.io/dr-pintas/vehicle-dashboard`; a `v*` tag also creates a release.

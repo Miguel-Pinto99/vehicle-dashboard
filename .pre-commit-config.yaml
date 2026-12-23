@@ -1,5 +1,5 @@
 # Vendored fonts and downloaded map tiles are left as they are.
-exclude: "^src/(fonts|cache|logos)/"
+exclude: "^resources/(fonts|map_tiles|images)/"
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit

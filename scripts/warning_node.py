@@ -2,9 +2,9 @@
 """ROS node that derives warnings from can_messages."""
 
 import rospy
-from vehicle_dashboard.msg import Can_msg, Warning_msg
 
-from warning_rules import evaluate_warnings
+from vehicle_dashboard.msg import Can_msg, Warning_msg
+from vehicle_dashboard.warning_rules import evaluate_warnings
 
 
 def main() -> None:

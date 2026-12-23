@@ -1,36 +1,37 @@
-#: include gps.kv
+#: include map.kv
+#:import dp kivy.metrics.dp
 
 #-----------------------------------Initialization of the layouts--------------------------
-<WindowManager>:
-    id:wm
+<Screens>:
+    id: screens
 
-    MainLayout:
-        name: "main_screen"
-        manager:wm
+    MainScreen:
+        name: "main"
+        manager:screens
 
-    ReverseLayout:
-        name: "reverse_screen"
-        manager:wm
+    ReverseScreen:
+        name: "reverse"
+        manager:screens
 
-    CloseLayout:
-        name: "close_screen"
-        manager:wm
+    ProximityScreen:
+        name: "proximity"
+        manager:screens
 
 
 #-----------------------------------------Close layout----------------------------------------
-<CloseLayout>:
-    name: "close_screen"
+<ProximityScreen>:
+    name: "proximity"
     GridLayout:
         size: root.width, root.height
         cols:1
-        padding: 30
+        padding: 30 * app.scale
 
         GridLayout:
             col_default_width:1
             col_default_height:0.2
             size_hint_y: 0.5
-            padding: 30
-            spacing: 20
+            padding: 30 * app.scale
+            spacing: 20 * app.scale
             cols:3
             rows:1
 
@@ -40,23 +41,23 @@
                 md_bg_color: app.theme_cls.divider_color
                 orientation: 'horizontal'
                 MDGridLayout:
-                    padding: 30
-                    spacing: 30
+                    padding: 30 * app.scale
+                    spacing: 30 * app.scale
                     rows:1
                     cols:2
 
                     MDLabel:
                         text: "Battery %"
-                        font_size: 65
-                        font_name: app.font1
+                        font_size: 65 * app.scale
+                        font_name: app.digital_font
                         size_hint_x: .65
                         size_hint_y: 1
 
                     MDLabel:
-                        id: battery_value
+                        id: battery_label
                         text: "--"
-                        font_name: app.font1
-                        font_size: 110
+                        font_name: app.digital_font
+                        font_size: 110 * app.scale
                         size_hint_x: .2
                         size_hint_y: 1
 
@@ -66,25 +67,25 @@
                 md_bg_color: app.theme_cls.divider_color
                 orientation: 'horizontal'
                 MDGridLayout:
-                    padding: 30
-                    spacing: 30
+                    padding: 30 * app.scale
+                    spacing: 30 * app.scale
                     rows:1
                     cols:2
 
                     MDLabel:
                         text: "--"
-                        font_name: app.font1
-                        font_size: 200
+                        font_name: app.digital_font
+                        font_size: 200 * app.scale
                         halign:"center"
-                        id: velocidade_label3
+                        id: speed_label
                         size_hint_x: .65
                         size_hint_y: 1
 
                     MDLabel:
                         text: "Km/h"
-                        font_size: 55
-                        font_name: app.font1
-                        size_hint_x: .20
+                        font_size: 55 * app.scale
+                        font_name: app.digital_font
+                        size_hint_x: .35
                         size_hint_y: 1
 
 #-------shift position module------
@@ -99,23 +100,23 @@
 
                     icon: "car-shift-pattern"
                     halign:"center"
-                    font_size: 124
+                    font_size: 124 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
 
 
                 MDIcon:
-                    id:icon_mudancas1
+                    id:gear_icon
                     icon: "alpha-p-box-outline"
                     halign:"center"
-                    font_size: 248
+                    font_size: 248 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
 
 #-------side view video------
 
         Video:
-            source: app.video_source("close.webm")
+            source: app.video_source("proximity.webm")
             state:"play"
             options: {'eos': 'loop'}
             allow_stretch: True
@@ -123,19 +124,19 @@
 
 #-----------------------------------------Reverse layout----------------------------------------
 
-<ReverseLayout>:
-    name: "reverse_screen"
+<ReverseScreen>:
+    name: "reverse"
     GridLayout:
         size: root.width, root.height
         cols:1
-        padding: 30
+        padding: 30 * app.scale
 
         GridLayout:
             col_default_width:1
             col_default_height:0.2
             size_hint_y: 0.5
-            padding: 30
-            spacing: 20
+            padding: 30 * app.scale
+            spacing: 20 * app.scale
             cols:3
             rows:1
 
@@ -144,23 +145,23 @@
                 md_bg_color: app.theme_cls.divider_color
                 orientation: 'horizontal'
                 MDGridLayout:
-                    padding: 30
-                    spacing: 30
+                    padding: 30 * app.scale
+                    spacing: 30 * app.scale
                     rows:1
                     cols:2
 
                     MDLabel:
                         text: "Battery %"
-                        font_size: 65
-                        font_name: app.font1
+                        font_size: 65 * app.scale
+                        font_name: app.digital_font
                         size_hint_x: .65
                         size_hint_y: 1
 
                     MDLabel:
-                        id: battery_value
+                        id: battery_label
                         text: "--"
-                        font_name: app.font1
-                        font_size: 80
+                        font_name: app.digital_font
+                        font_size: 80 * app.scale
                         size_hint_x: .2
                         size_hint_y: 1
 
@@ -169,25 +170,25 @@
                 md_bg_color: app.theme_cls.divider_color
                 orientation: 'horizontal'
                 MDGridLayout:
-                    padding: 30
-                    spacing: 30
+                    padding: 30 * app.scale
+                    spacing: 30 * app.scale
                     rows:1
                     cols:2
 
                     MDLabel:
                         text: "--"
-                        font_name: app.font1
-                        font_size: 200
+                        font_name: app.digital_font
+                        font_size: 200 * app.scale
                         halign:"center"
-                        id: velocidade_label2
+                        id: speed_label
                         size_hint_x: .65
                         size_hint_y: 1
 
                     MDLabel:
                         text: "Km/h"
-                        font_size: 55
-                        font_name: app.font1
-                        size_hint_x: .20
+                        font_size: 55 * app.scale
+                        font_name: app.digital_font
+                        size_hint_x: .35
                         size_hint_y: 1
 
 
@@ -197,23 +198,23 @@
                 md_bg_color: app.theme_cls.divider_color
                 orientation: 'horizontal'
                 MDGridLayout:
-                    padding: 30
-                    spacing: 30
+                    padding: 30 * app.scale
+                    spacing: 30 * app.scale
                     rows:1
                     cols:2
 
                     MDLabel:
                         text: "Rear distance"
-                        font_size: 60
-                        font_name: app.font1
+                        font_size: 60 * app.scale
+                        font_name: app.digital_font
                         size_hint_x: .65
                         size_hint_y: 1
 
                     MDLabel:
                         text: "-- m"
-                        font_name: app.font1
-                        font_size: 80
-                        size_hint_x: .3
+                        font_name: app.digital_font
+                        font_size: 80 * app.scale
+                        size_hint_x: .45
                         size_hint_y: 1
 
 #-------reverse video------
@@ -227,69 +228,69 @@
 
 #----------------------------------Main Layout ------------------------------
 
-<MainLayout>:
-    name:"main_screen"
+<MainScreen>:
+    name:"main"
     GridLayout:
         size: root.width, root.height
         cols:3
         rows:3
-        padding: 30
-        spacing: 20
+        padding: 30 * app.scale
+        spacing: 20 * app.scale
 
 #-------odometer module------
 
         MDCard:
-            id: mdcard1
+            id: odometer_card
             md_bg_color: app.theme_cls.divider_color
             MDGridLayout:
                 rows:2
-                padding: 50
+                padding: 50 * app.scale
 
                 MDLabel:
-                    id: contador_km_label
+                    id: odometer_label
                     text: "0"
-                    font_size: 64
-                    font_name: app.font1
-                    size_hint_x: .6
+                    font_size: 64 * app.scale
+                    font_name: app.digital_font
+                    size_hint_x: 1.4
                     size_hint_y: 1
 
                 MDLabel:
                     text: "Km"
-                    font_name: app.font1
-                    font_size: 32
-                    size_hint_x: 0
+                    font_name: app.digital_font
+                    font_size: 32 * app.scale
+                    size_hint_x: .5
                     size_hint_y: 1
 
                 MDLabel:
-                    font_size: 64
+                    font_size: 64 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
 
 
                 MDLabel:
-                    id: contador_parcial
+                    id: trip_label
                     text: "0"
-                    font_name: app.font1
-                    font_size: 64
+                    font_name: app.digital_font
+                    font_size: 64 * app.scale
 
-                    size_hint_x: .6
+                    size_hint_x: 1.4
                     size_hint_y: 1
 
                 MDLabel:
                     text: "Km"
-                    font_name: app.font1
-                    font_size: 32
+                    font_name: app.digital_font
+                    font_size: 32 * app.scale
 
-                    size_hint_x: .6
+                    size_hint_x: .5
                     size_hint_y: 1
 
                 MDIconButton:
-                    id:contador_km2
+                    id:trip_reset_button
                     on_press:
                         root.restart_trip()
                     icon: "sync-circle"
                     icon_color: app.theme_cls.primary_color
-                    icon_size: "80dp"
+                    icon_size: dp(80) * app.scale
                     # The button sizes itself; a size hint makes the layout loop.
                     size_hint: None, None
 
@@ -303,15 +304,15 @@
                 MDIcon:
                     icon: "arrow-left-bold-outline"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
-                    id:pisca_esq_icon
+                    id:left_indicator_icon
 
                 MDIcon:
                     icon: "car-parking-lights"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
                     id: lights_icon
@@ -319,35 +320,35 @@
                 MDIcon:
                     icon: "arrow-right-bold-outline"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
-                    id:pisca_dir_icon
+                    id:right_indicator_icon
 
 
                 MDIcon:
                     icon: "car-door"
-                    id: icon_portas
+                    id: door_icon
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
 
                 MDIcon:
                     icon: "car-windshield-outline"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
-                    id: parabrisas_icon
+                    id: wiper_icon
 
                 MDIcon:
                     icon: "battery"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .6
                     size_hint_y: 1
-                    id:icon_bateria
+                    id:battery_icon
 
 
 #-------Range and autonomy module------
@@ -359,30 +360,28 @@
                 cols:2
                 MDLabel:
                     text: "Range Km:"
-                    font_name: app.font1
-                    font_size: 50
-                    id: name_label2
+                    font_name: app.digital_font
+                    font_size: 50 * app.scale
                     halign:"center"
                 MDLabel:
-                    text: "0"
-                    font_name: app.font1
-                    font_size: 64
-                    id:autonomia_km_label
+                    text: "--"
+                    font_name: app.digital_font
+                    font_size: 64 * app.scale
+                    id:range_label
                     halign:"center"
 
                 MDLabel:
                     text: "Battery %: "
-                    font_name: app.font1
-                    font_size: 50
-                    id: name_label3
+                    font_name: app.digital_font
+                    font_size: 50 * app.scale
                     halign:"center"
 
                 MDLabel:
-                    text: "0"
-                    font_size: 64
-                    id: autonomia_perc_label
+                    text: "--"
+                    font_size: 64 * app.scale
+                    id: battery_label
                     halign:"center"
-                    font_name: app.font1
+                    font_name: app.digital_font
 
 
 #-------empty module------
@@ -391,25 +390,25 @@
 #-------velocity module------
         MDCard:
 
-            id: mdcard_velocidade
+            id: speed_card
             md_bg_color: app.theme_cls.divider_color
             orientation: 'horizontal'
 
 
             MDLabel:
                 text: "--"
-                font_name: app.font1
-                font_size: 248
+                font_name: app.digital_font
+                font_size: 248 * app.scale
                 halign:"center"
-                id: velocidade_label
+                id: speed_label
                 size_hint_x: .65
                 size_hint_y: 1
 
             MDLabel:
                 text: "Km/h"
-                font_size: 62
-                font_name: app.font1
-                size_hint_x: .20
+                font_size: 62 * app.scale
+                font_name: app.digital_font
+                size_hint_x: .30
                 size_hint_y: 1
 
 #-------empty module------
@@ -423,48 +422,48 @@
             GridLayout:
                 rows:2
                 MDIcon:
-                    id:icon_ac_i
+                    id:ac_icon
                     icon: "air-conditioner"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
                 MDLabel:
                     text: "OFF"
-                    font_name: app.font1
-                    font_size: 60
-                    id: ac_int_label
+                    font_name: app.digital_font
+                    font_size: 48 * app.scale
+                    id: ac_fan_label
                     size_hint_x: .5
                     size_hint_y: 1
 
                 MDIcon:
-                    id:icon_ac_imax
+                    id:ac_max_icon
                     icon: "alpha-m-circle"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
 
                 MDIcon:
-                    id:icon_ac_t
+                    id:temperature_icon
                     icon: "thermometer-lines"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
                 MDLabel:
                     text: "OFF"
-                    font_size: 60
-                    id: ac_temp_label
-                    font_name: app.font1
+                    font_size: 48 * app.scale
+                    id: ac_temperature_label
+                    font_name: app.digital_font
                     size_hint_x: .5
                     size_hint_y: 1
 
                 MDIcon:
-                    id:icon_solf
+                    id:air_filter_icon
                     icon: "air-filter"
                     halign:"center"
-                    font_size: 106
+                    font_size: 106 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
 
@@ -475,23 +474,23 @@
             GridLayout:
                 cols:2
                 MDIcon:
-                    id:icon_warns
+                    id:warning_icon
                     icon: "alert-octagon-outline"
                     halign:"center"
-                    font_size: 212
+                    font_size: 212 * app.scale
                     size_hint_x: .5
                     size_hint_y: 1
                 MDCard:
-                    id:mdcard_warns
+                    id:banner_card
                     size_hint_x: .5
                     size_hint_y: 1
                     md_bg_color: app.theme_cls.divider_color
                     elevation: 150
                     MDLabel:
                         text: ""
-                        font_name: app.font3
-                        font_size: 50
-                        id: warnings
+                        font_name: app.banner_font
+                        font_size: 50 * app.scale
+                        id: banner_label
                         halign:"center"
                         size_hint_x: .5
                         size_hint_y: 1
@@ -508,16 +507,16 @@
 
                 icon: "car-shift-pattern"
                 halign:"center"
-                font_size: 124
+                font_size: 124 * app.scale
                 size_hint_x: .5
                 size_hint_y: 1
 
 
             MDIcon:
-                id:icon_mudancas
+                id:gear_icon
                 icon: "alpha-p-box-outline"
                 halign:"center"
-                font_size: 248
+                font_size: 248 * app.scale
                 size_hint_x: .6
                 size_hint_y: 1
 
@@ -533,34 +532,34 @@
                     MDToolbar:
                         title: app.hours
                         id:time
-                        font_name: app.font1
+                        font_name: app.digital_font
                         #md_bg_color: .2, .2, .3, .5
                         left_action_items: [['menu', lambda x: nav_drawer.set_state("open")]]
 
                     MDBottomNavigation:
                         panel_color: rgba('262626')
                         MDBottomNavigationItem:
-                            id:nav1
+                            id:dashboard_tab
                             name: "Dashboardscreen"
                             text: "Dashboard"
                             icon: 'car'
 
-                            WindowManager:
+                            Screens:
 
 
                         MDBottomNavigationItem:
                             name: "GPSscreen"
                             text: "GPS"
                             icon: 'compass-outline'
-                            Gps:
+                            TileMap:
 
         MDNavigationDrawer:
             id: nav_drawer
-            ContentNavigationDrawer:
+            SettingsDrawer:
 
 
 #----------------------------------Settings drawer ------------------------------
-<ContentNavigationDrawer>:
+<SettingsDrawer>:
     id:nav_drawer
     padding: "16dp"
     spacing: "32dp"
@@ -588,7 +587,7 @@
             size_hint_y: None
             height: 30
         MDSwitch:
-            id:switch1
+            id:warnings_switch
             active:True
             on_active: app.warnings_enabled = self.active
             width: '32px'
@@ -607,7 +606,7 @@
             size_hint_y: None
             height: 30
         MDSwitch:
-            id:switch2
+            id:night_mode_switch
             active:True
             on_active: app.theme_cls.theme_style = 'Dark' if self.active else 'Light'
 
