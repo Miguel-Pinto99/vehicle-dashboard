@@ -50,3 +50,13 @@ The dashboard served as a display that enabled communication between the ATLASCA
 The information relative to the car was present at the CAN-Bus of the vehicle. Therefore a ROS network was created with several nodes and topics. A node was responsible for receiving and decoding the messages using a OBD-II port connection and then the data would be published into a topic.  Another node creates warnings by analysing information such as doors or the charger state. Finally a third node would be responsible for the front-end logic. The display for the project was developed using Kivy, a Python library for developing multitouch applications. Most information was related to the car’s original features, such as autonomy and velocity. Warnings and notifications were also added.
 
 ![Screenshot 2024-10-19 172207](https://github.com/user-attachments/assets/da0671ca-cc1f-41d9-a417-de4d67e222a9)
+
+```mermaid
+flowchart LR
+    bus["ATLASCAR2<br/>CAN bus"] -->|CAN frames| can["can_node<br/>decodes frames"]
+    rqt["rqt publisher<br/>simulated values"] -->|/can_messages| warn["warning_node<br/>warning rules"]
+    can -->|/can_messages| warn
+    can -->|/can_messages| dash["dashboard_node<br/>Kivy dashboard"]
+    rqt -->|/can_messages| dash
+    warn -->|/warning_messages| dash
+```
