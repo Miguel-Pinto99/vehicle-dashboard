@@ -3,10 +3,15 @@ name: ci
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -27,6 +32,20 @@ jobs:
         with:
           enable-cache: true
       - run: uv run --locked pytest
+      - name: Coverage in the job summary
+        run: uv run --locked coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      # Runtime packages only: the fixed pytest release no longer supports Python 3.8.
+      - run: uv export --locked --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+      - run: uvx pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      - run: uvx pip-audit --no-deps --disable-pip -r requirements-image.txt
 
   docker:
     runs-on: ubuntu-latest
@@ -55,9 +74,12 @@ jobs:
         run: docker exec dashboard /bin/bash /tests/smoke_test.sh no-can
       - name: Smoke test with a virtual CAN interface
         run: |
+          # Some runner kernels already ship vcan, others need the extra modules.
           sudo apt-get update -qq
-          sudo apt-get install -qq -y "linux-modules-extra-$(uname -r)"
-          sudo modprobe vcan
+          sudo modprobe vcan || {
+            sudo apt-get install -qq -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe vcan
+          }
           sudo ip link add dev can0 type vcan
           sudo ip link set up can0
           docker exec dashboard /bin/bash /tests/smoke_test.sh can
@@ -74,3 +96,60 @@ jobs:
         with:
           name: smoke-test
           path: smoke/
+      - name: Start it with Docker Compose, as the README says
+        run: |
+          docker rm -f dashboard
+          sudo apt-get install -qq -y xvfb >/dev/null
+          Xvfb :99 -ac -screen 0 1920x1080x24 &
+          sleep 3
+          DISPLAY=:99 docker compose up -d --no-build
+          sleep 45
+          docker compose exec -T ros_noetic bash -c '
+            source devel/setup.bash
+            for node in /can_node /warning_node /dashboard_node; do
+              timeout -s KILL 30 rosnode ping -c1 "$node" | grep -q "xmlrpc reply" || exit 1
+            done
+          ' || { docker compose logs; exit 1; }
+          docker compose down
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [lint, test, audit, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ghcr.io/miguel-pinto99/vehicle-dashboard
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
