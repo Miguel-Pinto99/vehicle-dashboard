@@ -283,11 +283,11 @@ def check_map_server():
 def main() -> int:
     ros_online = rosgraph.is_master_online()
     if ros_online:
-        rospy.init_node("dashboard_node", anonymous=True)
-        # Kivy sends stderr to its own logger, which rospy's logging setup mutes:
-        # warnings and tracebacks would be lost.
-        Logger.disabled = False
+        # Kivy sends stderr to its own logger, which rospy's logging setup mutes.
+        # Restore it first: rospy keeps the stream it finds when the node starts.
         sys.stderr = sys.__stderr__
+        rospy.init_node("dashboard_node", anonymous=True)
+        Logger.disabled = False
     else:
         # rospy logging needs a node, so plain stderr is used here.
         print("ROS master not found: no live data", file=sys.stderr)
