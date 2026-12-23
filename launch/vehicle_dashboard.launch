@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<launch>
+  <node name="can_node" pkg="vehicle_dashboard" type="can_node.py" output="screen"/>
+  <node name="warning_node" pkg="vehicle_dashboard" type="warning_node.py" output="screen"/>
+  <node name="dashboard_node" pkg="vehicle_dashboard" type="dashboard_node.py" output="screen"/>
+  <node name="rqt" pkg="rqt_gui" type="rqt_gui" args="--perspective-file $(find vehicle_dashboard)/config/rqt_specs.perspective"/>
+</launch>

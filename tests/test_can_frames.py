@@ -1,6 +1,6 @@
 import pytest
 
-from can_frames import decode_frame
+from vehicle_dashboard.can_frames import decode_frame
 
 
 def frame(*values):

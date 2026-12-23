@@ -2,7 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from warning_rules import banner_text, evaluate_warnings
+from vehicle_dashboard.can_frames import UNKNOWN
+from vehicle_dashboard.warning_rules import banner_text, evaluate_warnings
 
 
 def state(**changes):
@@ -44,6 +45,11 @@ def test_each_warning(changes, warning):
 
 def test_open_door_is_ignored_at_low_speed():
     assert not evaluate_warnings(state(porta_condutor=True, velocidade=9))["porta"]
+
+
+def test_no_low_battery_warning_before_the_first_frame():
+    unknown = state(autonomia_perc=UNKNOWN, autonomia_km=UNKNOWN, intensidade_ac=1)
+    assert not any(evaluate_warnings(unknown).values())
 
 
 def test_banner_priority():

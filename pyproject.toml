@@ -7,18 +7,22 @@ readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["python-can"]
 
+[tool.uv]
+# setup.py belongs to catkin; uv only manages the environment.
+package = false
+
 [dependency-groups]
 dev = ["mypy", "pytest", "pytest-cov", "ruff==0.17.8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "scripts"]
 # Coverage is measured on what runs without ROS; the UI is covered by the CI smoke test.
 addopts = [
-    "--cov=can_frames",
-    "--cov=warning_rules",
-    "--cov=display_format",
-    "--cov=can_publisher",
+    "--cov=vehicle_dashboard.can_frames",
+    "--cov=vehicle_dashboard.warning_rules",
+    "--cov=vehicle_dashboard.display_format",
+    "--cov=can_node",
     "--cov-report=term-missing",
 ]
 
@@ -26,7 +30,13 @@ addopts = [
 fail_under = 90
 
 [tool.mypy]
-files = ["src/can_frames.py", "src/warning_rules.py", "src/display_format.py"]
+files = [
+    "src/vehicle_dashboard/can_frames.py",
+    "src/vehicle_dashboard/warning_rules.py",
+    "src/vehicle_dashboard/display_format.py",
+]
+mypy_path = "src"
+explicit_package_bases = true
 strict = true
 
 [tool.ruff]
@@ -36,5 +46,5 @@ target-version = "py38"
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["can_frames", "display_format", "warning_rules", "can_publisher"]
-known-third-party = ["can", "vehicle_dashboard"]
+known-first-party = ["vehicle_dashboard", "can_node"]
+known-third-party = ["can"]

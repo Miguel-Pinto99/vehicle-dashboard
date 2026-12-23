@@ -7,6 +7,10 @@ from typing import Dict, Union
 
 Value = Union[int, float, bool, str]
 
+# Battery and range values until their first frame arrives. Below anything a
+# frame can decode to.
+UNKNOWN = -1000
+
 GEARS = {0x50: "Park", 0x52: "Reverse", 0x4E: "Neutral", 0x44: "Foward"}
 
 

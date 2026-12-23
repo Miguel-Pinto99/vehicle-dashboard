@@ -3,9 +3,9 @@
 
 import can
 import rospy
-from vehicle_dashboard.msg import Can_msg
 
-from can_frames import decode_frame
+from vehicle_dashboard.can_frames import UNKNOWN, decode_frame
+from vehicle_dashboard.msg import Can_msg
 
 CHANNEL = "can0"
 RETRY_SECONDS = 5
@@ -49,7 +49,7 @@ def publish_frames(bus, pub, msg) -> None:
 def main() -> None:
     rospy.init_node("can_node", anonymous=True)
     pub = rospy.Publisher("can_messages", Can_msg, queue_size=10)
-    msg = Can_msg(mudanca="Nada")
+    msg = Can_msg(mudanca="Nada", autonomia_perc=UNKNOWN, autonomia_km=UNKNOWN)
 
     while not rospy.is_shutdown():
         bus = open_bus()

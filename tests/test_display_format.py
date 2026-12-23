@@ -1,6 +1,12 @@
 import pytest
 
-from display_format import ac_fan_label, ac_temperature_label, battery_icon
+from vehicle_dashboard.can_frames import UNKNOWN
+from vehicle_dashboard.display_format import (
+    ac_fan_label,
+    ac_temperature_label,
+    battery_icon,
+    shown,
+)
 
 
 @pytest.mark.parametrize(
@@ -32,3 +38,9 @@ def test_ac_labels():
         None,
     ]
     assert [ac_fan_label(i) for i in (0, 8, 9)] == ["Off", "Level 8", None]
+
+
+def test_values_not_received_yet_show_as_dashes():
+    assert shown(UNKNOWN) == "--"
+    assert shown(0) == "0"
+    assert battery_icon(UNKNOWN, False) is None

@@ -1,3 +1,4 @@
+# autonomia_perc and autonomia_km are -1000 until the vehicle has sent them.
 int64 autonomia_perc
 int64 autonomia_km
 int64 contador_km

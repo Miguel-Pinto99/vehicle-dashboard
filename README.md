@@ -63,14 +63,41 @@ The information relative to the car was present at the CAN-Bus of the vehicle. T
 
 ![Screenshot 2024-10-19 172207](https://github.com/user-attachments/assets/da0671ca-cc1f-41d9-a417-de4d67e222a9)
 
+## Architecture
+
 ```mermaid
-flowchart LR
-    bus["ATLASCAR2<br/>CAN bus"] -->|CAN frames| can["can_node<br/>decodes frames"]
-    rqt["rqt publisher<br/>simulated values"] -->|/can_messages| warn["warning_node<br/>warning rules"]
-    can -->|/can_messages| warn
-    can -->|/can_messages| dash["dashboard_node<br/>Kivy dashboard"]
-    rqt -->|/can_messages| dash
-    warn -->|/warning_messages| dash
+flowchart TB
+    subgraph car["ATLASCAR2 hardware"]
+        direction LR
+        bus["Vehicle<br/>CAN bus"] --> obd["OBD-II<br/>port"] --> reader["CAN reader<br/>can0"]
+    end
+
+    subgraph docker["Docker container"]
+        rqt["rqt publisher<br/>simulated values"]
+        can["can_node<br/>decodes frames"]
+        state_topic(["/can_messages<br/>Can_msg"])
+        warn["warning_node<br/>warning rules"]
+        warn_topic(["/warning_messages<br/>Warning_msg"])
+
+        subgraph dash["dashboard_node (Kivy)"]
+            state["State<br/>ROS callbacks"]
+            screens["Screens<br/>main, reverse, proximity"]
+            sound["Sound<br/>warning alerts"]
+            video["Video<br/>recorded clips"]
+            map["Map tab<br/>fixed position"]
+        end
+    end
+
+    reader -->|CAN frames| can
+    rqt -.->|no vehicle| state_topic
+    can --> state_topic
+    state_topic --> warn --> warn_topic
+    state_topic --> state
+    warn_topic --> state
+    state --> screens
+    state --> sound
+    screens --> video
+    screens ~~~ map
 ```
 
 ## Development

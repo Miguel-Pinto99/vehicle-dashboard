@@ -2,12 +2,19 @@
 
 from typing import Optional
 
+from vehicle_dashboard.can_frames import UNKNOWN
+
 GEAR_ICONS = {
     "Park": "alpha-p-box-outline",
     "Reverse": "alpha-r-box-outline",
     "Neutral": "alpha-n-box-outline",
     "Foward": "alpha-d-box-outline",
 }
+
+
+def shown(value: int) -> str:
+    """Text of a value that may not have been received yet."""
+    return "--" if value == UNKNOWN else str(value)
 
 
 def battery_icon(percent: int, charging: bool) -> Optional[str]:
