@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uvx pre-commit@4 run --all-files --show-diff-on-failure
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv run --locked pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: vehicle_dashboard
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the launch file without any CAN interface
+        run: |
+          docker run -d --name dashboard --network host \
+            -e DISPLAY=:99 -v "$PWD/tests:/tests:ro" vehicle_dashboard bash -c '
+              apt-get update -qq && apt-get install -qq -y xvfb imagemagick >/dev/null
+              Xvfb :99 -screen 0 1920x1080x24 &
+              source devel/setup.bash
+              roslaunch vehicle_dashboard vehicle_dashboard.launch >/tmp/launch.log 2>&1
+            '
+          timeout 300 bash -c 'until docker exec dashboard test -f /tmp/launch.log; do sleep 2; done'
+      - name: Smoke test without CAN hardware
+        run: docker exec dashboard /bin/bash /tests/smoke_test.sh no-can
+      - name: Smoke test with a virtual CAN interface
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y "linux-modules-extra-$(uname -r)"
+          sudo modprobe vcan
+          sudo ip link add dev can0 type vcan
+          sudo ip link set up can0
+          docker exec dashboard /bin/bash /tests/smoke_test.sh can
+      - name: Collect log and screenshot
+        if: always()
+        run: |
+          mkdir -p smoke
+          docker exec dashboard import -window root /tmp/screen.png || true
+          docker cp dashboard:/tmp/screen.png smoke/ || true
+          docker cp dashboard:/tmp/launch.log smoke/ || true
+          cat smoke/launch.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-test
+          path: smoke/
