@@ -11,12 +11,9 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
 
 # Kivy 2.1.0 and KivyMD 0.104.2 are the versions the UI was written for.
 # ffpyplayer plays the recorded views.
+COPY requirements-image.txt /tmp/
 RUN pip3 install --no-cache-dir --upgrade pip && \
-    pip3 install --no-cache-dir \
-    kivy==2.1.0 \
-    kivymd==0.104.2 \
-    kivy_garden.mapview==1.0.6 \
-    ffpyplayer==4.5.2
+    pip3 install --no-cache-dir -r /tmp/requirements-image.txt
 
 ENV ROS_WS=/root/catkin_ws
 WORKDIR $ROS_WS
@@ -24,3 +21,5 @@ WORKDIR $ROS_WS
 COPY . src/vehicle_dashboard/
 RUN /bin/bash -c "source /opt/ros/noetic/setup.bash && catkin_make" && \
     echo "source $ROS_WS/devel/setup.bash" >> ~/.bashrc
+
+CMD ["bash", "-c", "source devel/setup.bash && roslaunch vehicle_dashboard vehicle_dashboard.launch"]

@@ -1,5 +1,8 @@
 # Thesis project from Miguel Pinto 2022
-[![ci](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml)
+
+Car dashboard built with ROS and Kivy for ATLASCAR2, an autonomous research vehicle of the University of Aveiro.
+
+[![ci](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/ci.yml) [![CodeQL](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Miguel-Pinto99/vehicle-dashboard/actions/workflows/codeql.yml) ![Python 3.8](https://img.shields.io/badge/python-3.8-blue?style=flat) ![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat) ![Kivy 2.1](https://img.shields.io/badge/Kivy-2.1-191A1B?style=flat) [![uv](https://img.shields.io/badge/packages-uv-DE5FE9?style=flat)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/badge/lint-Ruff-261230?style=flat)](https://docs.astral.sh/ruff/)
 
 ## Context
 
@@ -9,7 +12,16 @@ https://github.com/user-attachments/assets/24c1fa54-379a-4160-af00-b8634bc3b058
 
 Link to final document: http://lars.mec.ua.pt/public/LAR%20Projects/SystemDevelopment/2022_MiguelPinto/
 
+## Features
+
+- Speed, trip counter, range, battery, gear, air conditioning, lights and doors.
+- Visual and sound warnings, and a rear view while in reverse (recorded video).
+- Map tab (fixed position, no GPS receiver is read).
+
 ## Requirements
+
+Running it only needs [Docker](https://docs.docker.com/) with Compose; the other tools are inside the image or used for development.
+
 
 - [Docker](https://docs.docker.com/): To containerize the application and manage dependencies.
 - [CAN-utils](https://github.com/linux-can/can-utils): To interact with the CAN-Bus of the vehicle.
@@ -29,9 +41,9 @@ To start the application:
     ```sh
     cd vehicle-dashboard
     ```
-1. On a Linux desktop, allow the container to open windows (`xhost +local:docker`), then run:
+1. The window needs an X server. On Linux run `xhost +local:docker`. Windows (run from a WSL 2 terminal) and macOS (XQuartz, `DISPLAY=host.docker.internal:0`) are untested. Then run:
     ```sh
-    docker-compose up
+    docker compose up
     ```
 
 1. To play with the variables in real-time, tick the box next to `/can_messages` in the rqt window (it will open automatically), and double click on the expression column of the variable you want to change. These values are simulated; reading the vehicle's `can0` needs `network_mode: host`.
@@ -60,3 +72,20 @@ flowchart LR
     rqt -->|/can_messages| dash
     warn -->|/warning_messages| dash
 ```
+
+## Development
+
+Needs [uv](https://docs.astral.sh/uv/getting-started/installation/), not ROS:
+
+```sh
+uv run pytest                        # unit tests and coverage
+uv run ruff check .                  # lint
+uv run mypy                          # type check
+uvx pre-commit@4 run --all-files     # all the hooks
+```
+
+## CI/CD
+
+- Every pull request: lint, types, unit tests, dependency audit, CodeQL and an image build.
+- The image is started headless, without CAN and then with a virtual CAN bus, and also with Docker Compose.
+- After those tests pass on `main`, the image is pushed to `ghcr.io/miguel-pinto99/vehicle-dashboard`; a `v*` tag also creates a release.
