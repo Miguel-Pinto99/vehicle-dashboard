@@ -290,8 +290,8 @@
                     icon: "sync-circle"
                     icon_color: app.theme_cls.primary_color
                     icon_size: "80dp"
-                    size_hint_x: .6
-                    size_hint_y: 1
+                    # The button sizes itself; a size hint makes the layout loop.
+                    size_hint: None, None
 
 
 #-------car instruments module------

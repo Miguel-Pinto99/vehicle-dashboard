@@ -9,7 +9,7 @@ fail() {
     cat "$LOG"
     tail -n 15 /root/.ros/log/latest/dashboard_node*.log || true
     echo "--- dashboard run on its own ---"
-    timeout 30 python3 -X faulthandler \
+    timeout -s KILL 30 python3 -X faulthandler \
         /root/catkin_ws/src/vehicle_dashboard/src/display_node.py 2>&1 | tail -n 60
     exit 1
 }
@@ -20,6 +20,10 @@ wait_for_log() {
         sleep 1
     done
     fail "log never showed: $1"
+}
+
+check_layout() {
+    ! grep -q "too much iteration" "$LOG" || fail "the layout never settles"
 }
 
 check_nodes() {
@@ -40,7 +44,7 @@ no-can)
     timeout 30 rostopic echo -n1 /warning_messages >/tmp/warnings.txt &
     echo_pid=$!
     sleep 3
-    rostopic pub -1 /can_messages vehicle_dashboard/Can_msg \
+    timeout -s KILL 30 rostopic pub -1 /can_messages vehicle_dashboard/Can_msg \
         "{mudanca: Reverse, velocidade: 40, porta_outras: true, intensidade_ac: 2, autonomia_perc: 5}"
     wait "$echo_pid" || fail "no warnings were published"
     cat /tmp/warnings.txt
@@ -49,10 +53,11 @@ no-can)
     done
 
     # The warnings no sensor raises yet still have to be drawn without errors.
-    rostopic pub -1 /warning_messages vehicle_dashboard/Warning_msg \
+    timeout -s KILL 30 rostopic pub -1 /warning_messages vehicle_dashboard/Warning_msg \
         "{carregar: true, limite_velocidade: true, proximidade: true}"
     sleep 5
     check_nodes
+    check_layout
     ;;
 can)
     wait_for_log "Reading CAN interface 'can0'"

@@ -6,7 +6,6 @@ import socket
 import sys
 import threading
 import time
-import traceback
 from pathlib import Path
 
 import rosgraph
@@ -285,9 +284,10 @@ def main() -> int:
     ros_online = rosgraph.is_master_online()
     if ros_online:
         rospy.init_node("dashboard_node", anonymous=True)
-        # rospy's logging setup disables existing loggers. Kivy's also carries
-        # stderr, so errors and tracebacks would be lost.
+        # Kivy sends stderr to its own logger, which rospy's logging setup mutes:
+        # warnings and tracebacks would be lost.
         Logger.disabled = False
+        sys.stderr = sys.__stderr__
     else:
         # rospy logging needs a node, so plain stderr is used here.
         print("ROS master not found: no live data", file=sys.stderr)
@@ -307,14 +307,13 @@ def main() -> int:
     rospy.logwarn("No GPS receiver is read: the map shows a fixed position")
     threading.Thread(target=check_map_server, daemon=True).start()
 
-    DisplayApp(ros_online).run()
+    app = DisplayApp(ros_online)
+    if ros_online:
+        # Kivy does not stop by itself when roslaunch asks the node to quit.
+        rospy.on_shutdown(lambda: Clock.schedule_once(lambda dt: app.stop()))
+    app.run()
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except Exception:
-        # Kivy redirects sys.stderr to a logger that may be silenced by now.
-        traceback.print_exc(file=sys.__stderr__)
-        sys.exit(1)
+    sys.exit(main())
